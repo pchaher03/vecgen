@@ -15,7 +15,7 @@ from vecgen.exceptions import (
 from vecgen.noise import inject_duplicates, inject_nulls, inject_outliers
 from vecgen.report import CorruptionRecord, CorruptionReport, EvaluationResult
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "CircularDependencyError",

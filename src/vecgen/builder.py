@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import os
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal, overload
 
@@ -200,6 +201,32 @@ class DatasetBuilder:
                 "cannot add another branch after a fallback."
             )
         branches.append(branch)
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize this builder definition to a JSON-compatible dictionary (FR-11)."""
+        from vecgen.serialization import builder_to_dict
+
+        return builder_to_dict(self)
+
+    def to_json(self, path: str | os.PathLike[str] | None = None, *, indent: int = 2) -> str:
+        """Serialize this builder definition to JSON and optionally write to ``path`` (FR-11)."""
+        from vecgen.serialization import builder_to_json
+
+        return builder_to_json(self, path=path, indent=indent)
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> DatasetBuilder:
+        """Reconstruct a ``DatasetBuilder`` from a serialized dictionary (FR-11)."""
+        from vecgen.serialization import builder_from_dict
+
+        return builder_from_dict(data)
+
+    @classmethod
+    def from_json(cls, source: str | os.PathLike[str]) -> DatasetBuilder:
+        """Load a ``DatasetBuilder`` from a JSON string or ``.json`` file path (FR-11)."""
+        from vecgen.serialization import builder_from_json
+
+        return builder_from_json(source)
 
     @staticmethod
     def _collect_branch_deps(
