@@ -36,3 +36,16 @@ def test_self_dependency_and_cycle_detection() -> None:
 def test_undefined_dependency_error() -> None:
     with pytest.raises(SchemaError, match="undefined column"):
         resolve_execution_order(["income"], {"income": {"age"}})
+
+
+def test_cycle_with_upstream_root_and_forward_path() -> None:
+    with pytest.raises(CircularDependencyError, match="a -> b -> a"):
+        resolve_execution_order(
+            ["root", "dead_end", "a", "b"],
+            {
+                "root": set(),
+                "dead_end": {"root", "a"},
+                "a": {"b"},
+                "b": {"a"},
+            },
+        )

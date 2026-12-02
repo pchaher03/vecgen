@@ -98,3 +98,38 @@ def test_derive_column_rng_isolation() -> None:
     r_other = derive_column_rng(42, "income").random(10)
     np.testing.assert_array_equal(r1, r2)
     assert not np.array_equal(r1, r_other)
+
+
+def test_distribution_and_choice_edge_cases() -> None:
+    rng = np.random.default_rng(123)
+    s1 = sample_distribution(
+        dist="normal",
+        size=10,
+        params={"mean": "2.0 + 3.0", "std": 1.0},
+        context=pd.DataFrame({"a": range(10)}),
+        clip=(None, None),
+        seed=rng,
+    )
+    assert s1.shape == (10,)
+
+    with pytest.raises(RuleEvaluationError, match="shape"):
+        sample_distribution(
+            dist="normal",
+            size=3,
+            params={"mean": "[1.0, 2.0]"},
+            context=pd.DataFrame({"a": [1, 2, 3]}),
+        )
+
+    with pytest.raises(SchemaError, match="Unsupported parameter type"):
+        sample_distribution(
+            dist="normal",
+            size=3,
+            params={"mean": [1.0, 2.0, 3.0]},  # type: ignore[dict-item]
+        )
+
+    empty_choice = sample_choice(choices=["X", "Y"], size=0, dtype="object")
+    assert empty_choice.shape == (0,)
+    assert empty_choice.dtype == np.dtype("object")
+
+    typed_choice = sample_choice(choices=[1, 2], size=5, dtype="float64", seed=1)
+    assert typed_choice.dtype == np.dtype("float64")

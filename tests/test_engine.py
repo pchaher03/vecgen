@@ -100,3 +100,45 @@ def test_value_callable_and_shape_errors(sample_df: pd.DataFrame) -> None:
 
     with pytest.raises(RuleEvaluationError, match="shape"):
         vg.set_values(sample_df, col="bad", rule="age > 0", value=np.array([1, 2]))
+
+
+def test_engine_edge_cases_and_inplace_variants(
+    sample_df: pd.DataFrame,
+    sample_series: pd.Series,
+    sample_arr_1d: np.ndarray,
+) -> None:
+    # case_when without default preserves existing values and fills new columns with NaN
+    kept = vg.case_when(sample_df, col="spend", cases=[("age >= 65", 0.0)])
+    np.testing.assert_allclose(kept["spend"].to_numpy(), [20.0, 150.0, 0.0, 85.0, 210.0])
+
+    new_col = vg.case_when(sample_df, col="tier_new", cases=[("age >= 65", 100.0)])
+    assert pd.isna(new_col.loc["r1", "tier_new"])
+    assert new_col.loc["r3", "tier_new"] == 100.0
+
+    # Inplace mutation on Series and 1D ndarray
+    s_copy = sample_series.copy()
+    ret_s = vg.case_when(s_copy, cases=[(s_copy >= 100.0, 0.0)], inplace=True)
+    assert ret_s is s_copy
+    np.testing.assert_allclose(s_copy.to_numpy(), [10.0, 50.0, 0.0, 80.0])
+
+    a1_copy = sample_arr_1d.copy()
+    ret_a1 = vg.set_values(a1_copy, rule=a1_copy < 60.0, value=np.array(0.0), inplace=True)
+    assert ret_a1 is a1_copy
+    np.testing.assert_allclose(a1_copy, [0.0, 0.0, 120.0, 80.0])
+
+    # Sequence values, None values, and error branches
+    seq_out = vg.set_values(
+        sample_df,
+        col="seq_col",
+        rule="age >= 30",
+        value=[10, 20, 30, 40, 50],
+        default=None,
+    )
+    assert seq_out.loc["r1", "seq_col"] is None
+    assert seq_out.loc["r3", "seq_col"] == 30
+
+    with pytest.raises(RuleEvaluationError, match="sequence length"):
+        vg.set_values(sample_df, col="bad_seq", rule="age > 0", value=[1, 2])
+
+    with pytest.raises(RuleEvaluationError, match="value callable"):
+        vg.set_values(sample_df, col="bad_fn", rule="age > 0", value=lambda d: d["missing"])

@@ -57,8 +57,19 @@ def resolve_param(
             arr = evaluated.to_numpy()
         elif isinstance(evaluated, np.ndarray):
             arr = evaluated
+        elif isinstance(evaluated, (int, float, np.number)):
+            return (
+                float(evaluated) 
+                if isinstance(evaluated, (float, np.floating)) 
+                else int(evaluated)
+            )
+        elif isinstance(evaluated, Sequence) and not isinstance(evaluated, (str, bytes)):
+            arr = np.asarray(evaluated)
         else:
-            return float(evaluated)
+            raise RuleEvaluationError(
+                f"Parameter {param_name}={param!r} evaluated to unsupported type "
+                f"{type(evaluated).__name__!r}."
+            )
 
         if arr.shape != (n_rows,):
             raise RuleEvaluationError(
