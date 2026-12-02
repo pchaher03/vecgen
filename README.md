@@ -135,6 +135,7 @@ df = df.gen.apply_rule(col="passed", rule=df["score"] >= 70, value=True, default
 
 ## Project Documentation
 
+* [API Guide](docs/api_guide.md)
 * [Project Vision & Requirements (FR-1 – FR-11, NFR-1 – NFR-7)](docs/project_vision.md)
 * [Repository & Architecture Structure](docs/project_structure.txt)
 
