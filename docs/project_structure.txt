@@ -1,0 +1,42 @@
+vecgen/
+├── .github/
+│   └── workflows/
+│       ├── ci.yml                  # Runs pytest (>=90% cov), ruff, and mypy on push/PR (NFR-5, NFR-6)
+│       └── publish.yml             # Builds sdist/wheel and publishes to PyPI on release tags
+├── docs/
+│   ├── project_vision.md           # Vision, differentiators, scope, FR-1..FR-11, and NFR-1..NFR-7
+│   ├── project_structure.txt       # Repository layout and module responsibility map
+│   └── api_guide.md                # Usage patterns for rules, DatasetBuilder (conditional/dependent columns), corruption reports, JSON export, and .gen accessor
+├── src/
+│   └── vecgen/
+│       ├── __init__.py             # Public API exports (__all__), __version__, and .gen accessor registration
+│       ├── py.typed                # PEP 561 marker enabling downstream IDE/mypy type checking (NFR-5)
+│       ├── exceptions.py           # Custom exceptions: RuleEvaluationError, SchemaError, CircularDependencyError(SchemaError) (NFR-4)
+│       ├── types.py                # Shared type aliases (DataType, RuleType, ValueType, SeedType) & @overloads incl. return_report (NFR-5)
+│       ├── _compat.py              # Internal adapters normalizing DataFrame, Series, and 1D/2D ndarray I/O (FR-1, FR-8, NFR-4)
+│       ├── rules.py                # Vectorized rule parser: boolean masks, callables, and query strings; dependency extraction from strings (FR-3, FR-9, NFR-1)
+│       ├── engine.py               # Core vectorized assignment: set_values, case_when with copy-by-default (FR-1, FR-4, FR-8)
+│       ├── distributions.py        # Seeded NumPy sampling: uniform, normal, lognormal, exponential, randint, choice; parameters may be scalars or evaluated expressions (FR-5, FR-9, NFR-2)
+│       ├── _graph.py               # Column dependency graph: topological ordering, cycle detection, depends_on handling (FR-9, NFR-4)
+│       ├── noise.py                # Anomaly injectors: inject_nulls, inject_duplicates, inject_outliers, with optional return_report (FR-6, FR-10, NFR-2)
+│       ├── report.py               # CorruptionReport: manifest of changes, summary(), to_frame(), to_json(), merge via +, evaluate() precision/recall (FR-10)
+│       ├── builder.py              # DatasetBuilder: ordered branches with `when`, fallback handling, per-column seeded streams, .build() -> DataFrame, .build_numpy(target=...) -> ndarray/(X, y) (FR-2, FR-9, NFR-2)
+│       ├── serialization.py        # Builder <-> dict/JSON conversion using stdlib json only; rejects callables and masks (FR-11, NFR-3)
+│       └── accessor.py             # @register_dataframe_accessor("gen") & @register_series_accessor("gen") (FR-1, FR-7)
+├── tests/
+│   ├── conftest.py                 # Shared pytest fixtures (DataFrames, Series, 1D/2D ndarrays, seeded RNGs)
+│   ├── test_compat.py              # Tests for same-type-out polymorphism, dtype preservation, and immutability (FR-1, FR-8, NFR-4)
+│   ├── test_rules.py               # Unit tests for mask, callable, and query string rule evaluation and dependency extraction (FR-3, FR-9)
+│   ├── test_engine.py              # Tests for set_values and multi-condition case_when across pandas & numpy (FR-4)
+│   ├── test_distributions.py       # Tests for statistical distributions, categorical weights, expression parameters, and seed determinism (FR-5, FR-9, NFR-2)
+│   ├── test_graph.py               # Tests for dependency ordering, declaration-order independence, and circular dependency errors (FR-9)
+│   ├── test_noise.py               # Tests for null, duplicate, and outlier injection rates and dtype handling (FR-6, NFR-4)
+│   ├── test_report.py              # Tests for manifest accuracy, report merging, and evaluate() metrics (FR-10)
+│   ├── test_builder.py             # End-to-end tests for DatasetBuilder .build() / .build_numpy(), branches, fallbacks, and unmatched-row errors (FR-2, FR-9)
+│   ├── test_serialization.py       # Tests for JSON round-trip identical output, rejected callables/masks, and seed preservation (FR-11)
+│   ├── test_accessor.py            # Tests for df.gen.* and s.gen.* pandas accessor methods (FR-7)
+│   └── test_performance.py         # Benchmarks: 5 rules on 1M rows <500ms (NFR-1); conditional/dependent builder and corruption-with-report at 1M rows
+├── .gitignore                      # Ignores __pycache__/, dist/, build/, .pytest_cache/, .mypy_cache/, .venv/
+├── LICENSE                         # MIT License
+├── pyproject.toml                  # Hatchling build config, core deps (pandas>=2.0, numpy>=1.24), ruff/mypy/pytest settings
+└── README.md                       # End-user landing page, installation, and quickstart
