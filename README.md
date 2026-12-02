@@ -1,5 +1,9 @@
 # vecgen
 
+[![CI](https://github.com/pchaher03/vecgen/actions/workflows/ci.yml/badge.svg)](https://github.com/pchaher03/vecgen/actions/workflows/ci.yml)
+[![PyPI version](https://img.shields.io/pypi/v/vecgen.svg)](https://pypi.org/project/vecgen/)
+[![Python versions](https://img.shields.io/pypi/pyversions/vecgen.svg)](https://pypi.org/project/vecgen/)
+
 **Declarative, reproducible synthetic datasets with dependent columns, plus data corruption that comes with a ground-truth report.**
 
 `vecgen` (short for **Vectorized Generator**) lets you describe a dataset as rules, distributions, and dependencies between columns, generate it deterministically with a seed, and then break it on purpose while recording exactly what was broken. You can also inject rule-driven values and edge cases into existing `pandas` DataFrames, Series, and `numpy` arrays.
